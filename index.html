@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CNXHKH - Sơ Đồ Tư Duy Ôn Thi</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',Tahoma,sans-serif;background:#0f0f1a;color:#e0e0e0;overflow:hidden;height:100vh;display:flex;flex-direction:column}
+.header{background:linear-gradient(135deg,#1a1a3e,#2d1b69);padding:10px 20px;text-align:center;border-bottom:2px solid #6c5ce7;flex-shrink:0}
+.header h1{font-size:1.15em;color:#ddd;letter-spacing:.5px}
+.header small{color:#888;font-size:.75em}
+.tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;padding:8px 10px;background:#0d0d1e;border-bottom:1px solid #2a2a50;flex-shrink:0}
+.tab{padding:7px 14px;border-radius:20px;cursor:pointer;font-size:.74em;font-weight:700;border:2px solid transparent;transition:all .25s;user-select:none;color:#fff}
+.tab:hover{transform:scale(1.06);filter:brightness(1.15)}
+.tab.active{border-color:#fff;transform:scale(1.1);box-shadow:0 0 12px var(--tc)}
+
+.canvas-wrap{flex:1;position:relative;overflow:hidden;cursor:grab}
+.canvas-wrap.dragging{cursor:grabbing}
+canvas{position:absolute;top:0;left:0}
+
+#tooltip{position:fixed;display:none;background:linear-gradient(135deg,#1c1c3a,#252550);border:2px solid;border-radius:14px;padding:14px 18px;max-width:400px;font-size:.84em;line-height:1.7;color:#ddd;z-index:200;pointer-events:none;box-shadow:0 10px 40px rgba(0,0,0,.7)}
+#tooltip .tt-title{font-weight:800;margin-bottom:8px;font-size:1em}
+#tooltip ul{list-style:none;padding:0}
+#tooltip li{padding:4px 0;padding-left:14px;position:relative;border-bottom:1px solid #ffffff10}
+#tooltip li:last-child{border:none}
+#tooltip li::before{content:'';position:absolute;left:0;top:11px;width:6px;height:6px;border-radius:50%}
+.yr{color:#fdcb6e;font-weight:700}
+.ps{color:#74b9ff;font-weight:700}
+.cp{color:#a29bfe;font-weight:700}
+.pl{color:#55efc4;font-weight:700}
+.dc{color:#ff7675;font-weight:700}
+.vn{color:#fd79a8;font-weight:700}
+.hl{color:#ff6b6b;font-weight:800}
+
+.legend{position:fixed;bottom:12px;left:12px;background:#1a1a3eee;border-radius:12px;padding:10px 14px;font-size:.72em;z-index:50;border:1px solid #333;line-height:1.8}
+.legend div{display:flex;align-items:center;gap:6px}
+.legend i{width:9px;height:9px;border-radius:50%;display:inline-block;flex-shrink:0}
+.ctrls{position:fixed;bottom:12px;right:12px;display:flex;gap:6px;z-index:50}
+.ctrls button{width:38px;height:38px;border-radius:50%;border:2px solid #6c5ce7;background:#1a1a3e;color:#ccc;font-size:1.2em;cursor:pointer;transition:all .2s}
+.ctrls button:hover{background:#6c5ce7;color:#fff}
+.tip-bar{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);background:#1a1a3ecc;border:1px solid #333;border-radius:20px;padding:6px 16px;font-size:.7em;color:#666;z-index:50;white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>CHỦ NGHĨA XÃ HỘI KHOA HỌC - SƠ ĐỒ TƯ DUY</h1>
+  <small>Giáo trình CNXHKH | 7 Chương | Ôn thi trắc nghiệm</small>
+</div>
+<div class="tabs" id="tabs"></div>
+<div class="canvas-wrap" id="canvasWrap"><canvas id="cv"></canvas></div>
+<div id="tooltip"></div>
+<div class="legend">
+  <div><i style="background:#fdcb6e"></i> Năm/mốc thời gian</div>
+  <div><i style="background:#74b9ff"></i> Nhân vật</div>
+  <div><i style="background:#a29bfe"></i> Khái niệm</div>
+  <div><i style="background:#55efc4"></i> Địa danh</div>
+  <div><i style="background:#ff7675"></i> Văn kiện</div>
+  <div><i style="background:#fd79a8"></i> Việt Nam</div>
+</div>
+<div class="ctrls">
+  <button onclick="zm(1.25)" title="Phóng to">+</button>
+  <button onclick="zm(0.75)" title="Thu nhỏ">&minus;</button>
+  <button onclick="resetV()" title="Về giữa">R</button>
+</div>
+<div class="tip-bar">Kéo chuột di chuyển &bull; Scroll zoom &bull; Hover node xem chi tiết &bull; Click nhánh chính để mở/đóng &bull; Phím 1-7 chuyển chương</div>
+
+<script>
+const D={
+1:{t:"Chương 1\nNHẬP MÔN\nCNXHKH",c:"#e74c3c",b:[
+{l:"SỰ RA ĐỜI\nCỦA CNXHKH",ch:[
+{l:"Điều kiện\nKinh tế - Xã hội",tip:"<b class='yr'>Những năm 1840</b>: Cách mạng công nghiệp hoàn thành ở <b class='pl'>Anh, Pháp</b>|Giai cấp công nhân ra đời → mâu thuẫn với <b class='cp'>giai cấp tư sản</b>|Phong trào CN: <b class='pl'>Lyon-Pháp</b> <b class='yr'>1831, 1834</b> · <b class='pl'>Silêdi-Đức</b> <b class='yr'>1844</b> · <b class='pl'>Hiến chương Anh</b> <b class='yr'>1836-1848</b>|GCCN chuyển từ đấu tranh <b class='cp'>kinh tế → chính trị</b>"},
+{l:"Tiền đề\nKhoa học Tự nhiên",tip:"<b class='hl'>3 phát minh lớn:</b>|1. <b class='cp'>Học thuyết Tiến hóa</b> - Darwin <b class='yr'>1859</b>|2. <b class='cp'>Định luật Bảo toàn & chuyển hóa năng lượng</b>|3. <b class='cp'>Học thuyết Tế bào</b>"},
+{l:"Tiền đề\nTư tưởng - Lý luận",tip:"<b class='hl'>3 nguồn gốc tư tưởng:</b>|1. <b class='cp'>Triết học cổ điển Đức</b> (Hegel, Feuerbach)|2. <b class='cp'>Kinh tế chính trị học Anh</b> (A.Smith, D.Ricardo)|3. <b class='cp'>CNXH không tưởng Pháp</b> (Saint-Simon, Fourier, Owen)"}
+]},
+{l:"VAI TRÒ CỦA\nMAC - ĂNGGHEN",ch:[
+{l:"Chuyển biến\nlập trường",tip:"<b class='ps'>C.Mác</b> (<b class='yr'>1818-1883</b>) & <b class='ps'>Ph.Ăngghen</b> (<b class='yr'>1820-1895</b>)|<b class='yr'>1843-1844</b>: Chuyển từ <b class='cp'>duy tâm → duy vật</b>|Từ lập trường <b class='cp'>dân chủ CM → cộng sản</b>|Mác: \"Góp phần phê phán triết học pháp quyền Hegel\" <b class='yr'>1844</b>|Ăngghen: \"Tình cảnh nước Anh\" <b class='yr'>1843</b>"},
+{l:"3 Phát kiến\nVĨ ĐẠI",tip:"<b class='hl'>1. Chủ nghĩa duy vật lịch sử (CNDVLS)</b>|<b class='hl'>2. Học thuyết giá trị thặng dư (GTTD)</b>|<b class='hl'>3. Sứ mệnh lịch sử của GCCN</b>"},
+{l:"Tuyên ngôn\nĐảng Cộng sản",tip:"<b class='dc'>Tuyên ngôn của Đảng Cộng sản</b> - <b class='yr'>tháng 2/1848</b>|= <b class='hl'>MỐC RA ĐỜI của CNXHKH</b>|Nội dung: lịch sử = lịch sử đấu tranh giai cấp|Sứ mệnh GCCN, xóa bỏ tư hữu"}
+]},
+{l:"CÁC GIAI ĐOẠN\nPHÁT TRIỂN",ch:[
+{l:"Mác - Ăngghen\n(1848-1895)",tip:"Bổ sung sau <b class='dc'>Công xã Pari</b> <b class='yr'>1871</b>|Thành lập <b class='dc'>Quốc tế I</b> <b class='yr'>1864</b>|Khái niệm: <b class='cp'>Chuyên chính vô sản</b> = nhà nước kiểu mới"},
+{l:"V.I.Lênin\n(1870s-1924)",tip:"<b class='ps'>V.I.Lênin</b> bảo vệ & phát triển CNXHKH|<b class='dc'>Cách mạng Tháng Mười Nga</b> <b class='yr'>1917</b>|= CM XHCN đầu tiên thành công trên thế giới|Xây dựng <b class='cp'>nhà nước XHCN</b> đầu tiên"},
+{l:"Sau 1917\nđến nay",tip:"Hệ thống XHCN: <b class='pl'>Liên Xô, Đông Âu, TQ, VN, Cuba</b>|<b class='yr'>1991</b>: Liên Xô sụp đổ → khủng hoảng|<b class='vn'>Việt Nam đổi mới từ 1986</b>|<b class='vn'>ĐCS VN</b> thành lập <b class='yr'>3/2/1930</b>"}
+]},
+{l:"ĐỐI TƯỢNG &\nPHƯƠNG PHÁP NC",ch:[
+{l:"Đối tượng\nnghiên cứu",tip:"<b class='cp'>Quy luật chính trị - xã hội</b> của quá trình hình thành CNXH → CNCS|Nghiên cứu <b class='cp'>điều kiện, con đường, phương pháp</b> đấu tranh CM|CNXHKH là 1 trong 3 bộ phận: <b class='cp'>Triết học + KTCT + CNXHKH</b>"},
+{l:"Phương pháp\nnghiên cứu",tip:"<b class='cp'>PP duy vật biện chứng</b> & <b class='cp'>duy vật lịch sử</b>|PP liên ngành: chính trị, kinh tế, văn hóa, lịch sử|Kết hợp <b class='cp'>lý luận + thực tiễn</b>"}
+]}
+]},
+2:{t:"Chương 2\nSỨ MỆNH\nLỊCH SỬ CỦA\nGIAI CẤP CN",c:"#e67e22",b:[
+{l:"KHÁI NIỆM\nGIAI CẤP\nCÔNG NHÂN",ch:[
+{l:"Phương diện\nKinh tế - Xã hội",tip:"<b class='cp'>Lao động làm thuê</b>, bán sức lao động|Không có hoặc có ít <b class='cp'>tư liệu sản xuất</b> (TLSX)"},
+{l:"Phương diện\nChính trị - Xã hội",tip:"Giai cấp <b class='cp'>tiên tiến nhất</b>, lãnh đạo cách mạng|Xóa bỏ <b class='cp'>chế độ bóc lột</b> người"},
+{l:"Đặc điểm\nnổi bật",tip:"Lao động trong <b class='cp'>nền sản xuất CN</b> → kỷ luật, tổ chức cao|Đại diện cho <b class='cp'>LLSX tiên tiến</b>|Có <b class='cp'>tinh thần quốc tế</b> → đoàn kết quốc tế"}
+]},
+{l:"NỘI DUNG\nSỨ MỆNH\nLỊCH SỬ",ch:[
+{l:"Nội dung\nKinh tế",tip:"Đại diện <b class='cp'>LLSX tiên tiến nhất</b>|Thực hiện <b class='cp'>CNH - HĐH</b> nền sản xuất xã hội|Xây dựng <b class='cp'>chế độ công hữu</b> về TLSX chủ yếu"},
+{l:"Nội dung\nChính trị - XH",tip:"<b class='hl'>Xóa bỏ CNTB → Xây dựng CNXH, CNCS</b>|Giải phóng GCCN → giải phóng <b class='cp'>toàn xã hội</b>|Lãnh đạo liên minh: <b class='cp'>Công nhân + Nông dân + Trí thức</b>"},
+{l:"Nội dung\nVăn hóa - TT",tip:"Xây dựng hệ tư tưởng <b class='cp'>Mác - Lênin</b>|Giá trị: <b class='cp'>bình đẳng, công bằng, nhân văn</b>|Phát triển <b class='cp'>văn hóa XHCN</b>"}
+]},
+{l:"ĐIỀU KIỆN\nQUY ĐỊNH\nSỨ MỆNH",ch:[
+{l:"Điều kiện\nKHÁCH QUAN",tip:"<b class='cp'>Địa vị kinh tế - xã hội</b> của GCCN trong CNTB|Lao động làm thuê → bị bóc lột → <b class='cp'>mâu thuẫn đối kháng</b>|GCCN <b class='cp'>tăng nhanh về số lượng</b> cùng với phát triển CN"},
+{l:"Điều kiện\nCHỦ QUAN",tip:"<b class='hl'>Đảng Cộng sản lãnh đạo = điều kiện tiên quyết!</b>|<b class='cp'>Lý luận khoa học</b> (CN Mác-Lênin) soi đường|<b class='cp'>Liên minh giai cấp</b> công - nông - trí thức"}
+]},
+{l:"GCCN\nVIỆT NAM",ch:[
+{l:"Đặc điểm\nhình thành",tip:"Ra đời <b class='yr'>đầu thế kỷ XX</b>, gắn với khai thác thuộc địa của Pháp|Xuất thân từ <b class='cp'>nông dân</b> → gắn bó mật thiết|<b class='vn'>ĐCS VN</b> ra đời <b class='yr'>3/2/1930</b> → có Đảng lãnh đạo từ sớm"},
+{l:"Sứ mệnh\nhiện nay",tip:"Lãnh đạo <b class='vn'>CNH - HĐH đất nước</b>|Xây dựng <b class='vn'>KTTT định hướng XHCN</b>|Xu hướng: <b class='cp'>\"trí thức hóa công nhân\"</b>|Phát triển cả về <b class='cp'>số lượng & chất lượng</b>"}
+]}
+]},
+3:{t:"Chương 3\nCNXH VÀ\nTHỜI KỲ\nQUÁ ĐỘ",c:"#27ae60",b:[
+{l:"4 GÓC ĐỘ\nTIẾP CẬN\nCNXH",ch:[
+{l:"1. Phong trào\nthực tiễn",tip:"Đấu tranh chống áp bức, bất công|Phong trào của nhân dân lao động"},
+{l:"2. Trào lưu\ntư tưởng",tip:"Lý luận phản ánh lý tưởng giải phóng|Trào lưu tư tưởng tiến bộ"},
+{l:"3. Một\nkhoa học",tip:"Khoa học về <b class='cp'>sứ mệnh lịch sử của GCCN</b>|Một trong 3 bộ phận CN Mác-Lênin"},
+{l:"4. Chế độ\nXH tốt đẹp",tip:"Giai đoạn đầu của hình thái <b class='cp'>KT-XH CSCN</b>|= xã hội tương lai tốt đẹp"}
+]},
+{l:"ĐẶC TRƯNG\nCƠ BẢN\nCỦA CNXH",ch:[
+{l:"Về Kinh tế",tip:"<b class='cp'>LLSX phát triển cao</b> - nền tảng vật chất|<b class='cp'>Chế độ công hữu</b> về TLSX chủ yếu|<b class='cp'>Phân phối theo lao động</b> là chủ yếu"},
+{l:"Về Chính trị\n- Xã hội",tip:"<b class='cp'>Nhà nước XHCN</b>: của dân, do dân, vì dân|Thực hiện <b class='cp'>quyền lực thuộc về nhân dân</b>|<b class='cp'>Con người được giải phóng</b>, phát triển toàn diện|<b class='cp'>Bình đẳng dân tộc</b>, hợp tác quốc tế"}
+]},
+{l:"THỜI KỲ\nQUÁ ĐỘ\nLÊN CNXH",ch:[
+{l:"Tính tất yếu\nkhách quan",tip:"<b class='ps'>Mác</b>: giữa XH TBCN & CSCN là <b class='cp'>thời kỳ quá độ chính trị</b>|<b class='ps'>Lênin</b>: \"không thể nhảy cóc\" - cần thời gian chuyển đổi|CNTB <b class='cp'>không tự mất đi</b> → cần cải tạo từng bước"},
+{l:"Đặc điểm\nThời kỳ QĐ",tip:"Tồn tại <b class='cp'>đan xen cũ - mới</b> trên mọi lĩnh vực|<b class='cp'>Nhiều hình thức sở hữu</b>, nhiều thành phần kinh tế|Đấu tranh giữa <b class='cp'>con đường TBCN & XHCN</b>"},
+{l:"2 Kiểu\nquá độ",tip:"<b class='hl'>Trực tiếp:</b> từ nước TB phát triển cao → CNXH|<b class='hl'>Gián tiếp:</b> từ nước lạc hậu → BỎ QUA CNTB → CNXH|<b class='vn'>Việt Nam = quá độ GIÁN TIẾP</b>"}
+]},
+{l:"QUÁ ĐỘ\nỞ VIỆT NAM",ch:[
+{l:"Bỏ qua\nCNTB",tip:"Bỏ qua <b class='cp'>chế độ chính trị & QHSX TB lỗi thời</b>|KHÔNG bỏ qua <b class='cp'>thành tựu của CNTB</b> (KHKT, quản lý...)|<b class='dc'>Đại hội XI (2011)</b>: 8 đặc trưng + 8 phương hướng"},
+{l:"8 Phương\nhướng",tip:"1. Đẩy mạnh <b class='vn'>CNH-HĐH</b> gắn kinh tế tri thức|2. Phát triển <b class='vn'>KTTT định hướng XHCN</b>|3. Xây dựng <b class='cp'>văn hóa tiên tiến, bản sắc dân tộc</b>|4. Quốc phòng - an ninh + đối ngoại|5. <b class='cp'>Nhà nước pháp quyền XHCN</b>|6. Xây dựng Đảng trong sạch, vững mạnh"}
+]}
+]},
+4:{t:"Chương 4\nDÂN CHỦ XHCN\n&\nNHÀ NƯỚC XHCN",c:"#2980b9",b:[
+{l:"KHÁI NIỆM\nDÂN CHỦ",ch:[
+{l:"Nguồn gốc\nthuật ngữ",tip:"Từ <b class='pl'>Hy Lạp cổ đại</b> thế kỷ <b class='yr'>VII-VI TCN</b>|\"demos\" (nhân dân) + \"kratos\" (quyền lực)|= <b class='hl'>QUYỀN LỰC THUỘC VỀ NHÂN DÂN</b>"},
+{l:"Các hình thức\nlịch sử",tip:"1. DC <b class='cp'>chủ nô</b> (Hy Lạp, La Mã cổ đại)|2. DC <b class='cp'>phong kiến</b> (hạn chế)|3. DC <b class='cp'>tư sản</b> (sau CM tư sản TK XVII-XVIII)|4. DC <b class='cp'>XHCN</b> (sau CM Tháng Mười <b class='yr'>1917</b>) = <b class='hl'>CẤP ĐỘ CAO NHẤT</b>"}
+]},
+{l:"DÂN CHỦ\nXÃ HỘI\nCHỦ NGHĨA",ch:[
+{l:"Bản chất\nDC XHCN",tip:"Cơ sở KT: <b class='cp'>chế độ công hữu</b> về TLSX|Cơ sở CT: <b class='cp'>ĐCS lãnh đạo</b>|Cơ sở TT: <b class='cp'>CN Mác-Lênin</b>|<b class='ps'>Lênin</b>: DC XHCN <b class='hl'>\"gấp triệu lần DC tư sản\"</b>"},
+{l:"Hình thức\nthực hiện",tip:"<b class='cp'>Dân chủ trực tiếp</b>: trưng cầu dân ý, biểu tình, khiếu nại...|<b class='cp'>Dân chủ gián tiếp (đại diện)</b>: bầu cử, Quốc hội, HĐND..."}
+]},
+{l:"NHÀ NƯỚC\nXÃ HỘI\nCHỦ NGHĨA",ch:[
+{l:"Bản chất\nNN XHCN",tip:"<b class='hl'>Tính giai cấp công nhân</b>|<b class='hl'>Tính nhân dân rộng rãi</b>|<b class='hl'>Tính dân tộc sâu sắc</b>|<b class='ps'>Mác</b>: nhà nước \"nửa nhà nước\" → sẽ tự tiêu vong"},
+{l:"Chức năng",tip:"<b class='cp'>Tổ chức xây dựng</b>: kinh tế, văn hóa, xã hội, giáo dục...|<b class='cp'>Bảo vệ Tổ quốc</b>: quốc phòng, an ninh, đối ngoại"},
+{l:"3 Nguyên tắc\ntổ chức",tip:"1. <b class='hl'>Quyền lực thuộc NHÂN DÂN</b>|2. <b class='hl'>Tập trung dân chủ</b>|3. <b class='hl'>ĐCS lãnh đạo nhà nước</b>|4. Bình đẳng giữa các dân tộc"}
+]},
+{l:"NHÀ NƯỚC\nPHÁP QUYỀN\nXHCN VIỆT NAM",ch:[
+{l:"5 Đặc trưng\ncơ bản",tip:"1. Nhà nước <b class='vn'>của dân, do dân, vì dân</b>|2. Tổ chức trên cơ sở <b class='vn'>Hiến pháp & pháp luật</b>|3. Quyền lực <b class='cp'>thống nhất</b>, có phân công phối hợp (LP-HP-TP)|4. Do <b class='vn'>ĐCS Việt Nam lãnh đạo</b>|5. Tôn trọng <b class='cp'>quyền con người, quyền công dân</b>"},
+{l:"Hồ Chí Minh\nnói",tip:"<b class='ps'>HCM</b>: \"Nước ta là nước dân chủ\"|Dân chủ = <b class='vn'>\"dân là chủ\"</b> và <b class='vn'>\"dân làm chủ\"</b>|Hiến pháp đầu tiên <b class='yr'>1946</b>"}
+]}
+]},
+5:{t:"Chương 5\nCƠ CẤU XH\nGIAI CẤP &\nLIÊN MINH",c:"#8e44ad",b:[
+{l:"KHÁI NIỆM\nCƠ CẤU\nXH - GIAI CẤP",ch:[
+{l:"Khái niệm",tip:"<b class='cp'>Cơ cấu xã hội</b> = tổng thể các cộng đồng người + mối quan hệ|<b class='cp'>Cơ cấu XH - giai cấp</b> = hệ thống các giai cấp, tầng lớp|Nhiều loại: <b class='cp'>dân cư, nghề nghiệp, dân tộc, tôn giáo...</b>"},
+{l:"Vị trí",tip:"Là <b class='hl'>cơ sở xã hội của hệ thống chính trị</b>|Quyết định <b class='cp'>tính chất, nội dung</b> của quan hệ XH|Biến đổi theo sự phát triển kinh tế - xã hội"}
+]},
+{l:"BIẾN ĐỔI\nTRONG\nTHỜI KỲ QĐ",ch:[
+{l:"Giai cấp\nCÔNG NHÂN",tip:"Là <b class='hl'>GIAI CẤP LÃNH ĐẠO</b>|Phát triển về <b class='cp'>số lượng & chất lượng</b>|Xu hướng: <b class='cp'>trí thức hóa</b> công nhân"},
+{l:"Giai cấp\nNÔNG DÂN",tip:"Xu hướng <b class='cp'>giảm dần</b> số lượng (do CNH-HĐH)|Chuyển đổi cơ cấu: nông nghiệp → CN, dịch vụ|Vẫn là <b class='cp'>lực lượng đông đảo</b> trong TKQĐ"},
+{l:"Tầng lớp\nTRÍ THỨC",tip:"<b class='hl'>Phát triển nhanh</b> về số lượng|Lực lượng <b class='cp'>tiên phong trong CNH-HĐH</b>|Vai trò lớn trong <b class='cp'>kinh tế tri thức</b>"},
+{l:"Tầng lớp\nDOANH NHÂN",tip:"Tầng lớp <b class='cp'>mới hình thành</b> trong TKQĐ|Đóng góp phát triển kinh tế|Cần <b class='cp'>định hướng, quản lý</b> đúng đắn"}
+]},
+{l:"LIÊN MINH\nGIAI CẤP\nTRONG TKQĐ",ch:[
+{l:"Nòng cốt",tip:"<b class='hl'>CÔNG NHÂN + NÔNG DÂN + TRÍ THỨC</b>|= khối liên minh nòng cốt"},
+{l:"Nội dung\nliên minh",tip:"<b class='cp'>Kinh tế:</b> hợp tác, phân công, bổ sung|<b class='cp'>Chính trị:</b> ĐCS lãnh đạo, giữ vững định hướng XHCN|<b class='cp'>Văn hóa - XH:</b> nâng cao đời sống, xóa đói giảm nghèo"}
+]},
+{l:"LIÊN MINH\nỞ VIỆT NAM",ch:[
+{l:"Đặc điểm\n& Phương hướng",tip:"<b class='vn'>GCCN VN</b> = giai cấp lãnh đạo, ĐCS VN tiên phong|<b class='vn'>Nông dân</b> = đồng minh tin cậy, đông đảo nhất|<b class='vn'>Trí thức</b> = then chốt CNH-HĐH|Xây dựng <b class='vn'>khối đại đoàn kết dân tộc</b> (MTTQVN)"}
+]}
+]},
+6:{t:"Chương 6\nDÂN TỘC\n&\nTÔN GIÁO",c:"#16a085",b:[
+{l:"KHÁI NIỆM\n& ĐẶC TRƯNG\nDÂN TỘC",ch:[
+{l:"Nghĩa rộng\n(Nation)",tip:"= <b class='cp'>Quốc gia - dân tộc</b>|Chung lãnh thổ, kinh tế, ngôn ngữ, văn hóa, ý thức|VD: dân tộc Việt Nam, dân tộc Ấn Độ"},
+{l:"Nghĩa hẹp\n(Ethnic)",tip:"= <b class='cp'>Tộc người</b>|Chung ngôn ngữ, văn hóa, ý thức tự giác|VD: dân tộc Kinh, Tày, Thái..."},
+{l:"Cương lĩnh\nMác-Lênin",tip:"<b class='hl'>3 NGUYÊN TẮC:</b>|1. Các dân tộc hoàn toàn <b class='hl'>BÌNH ĐẲNG</b>|2. Các dân tộc có quyền <b class='hl'>TỰ QUYẾT</b>|3. <b class='hl'>LIÊN HIỆP</b> công nhân tất cả các dân tộc|Do <b class='ps'>Lênin</b> trình bày"}
+]},
+{l:"TÔN GIÁO\nBẢN CHẤT\n& TÍNH CHẤT",ch:[
+{l:"Bản chất\n& Nguồn gốc",tip:"<b class='cp'>Bản chất:</b> hình thái ý thức XH, phản ánh huyền ảo|<b class='hl'>3 Nguồn gốc:</b>|1. <b class='cp'>KT-XH</b>: bất lực trước tự nhiên & áp bức|2. <b class='cp'>Nhận thức</b>: hạn chế hiểu biết|3. <b class='cp'>Tâm lý</b>: sợ hãi, tổn thương, vui quá mức"},
+{l:"3 Tính chất",tip:"1. <b class='hl'>Tính lịch sử</b>: ra đời → biến đổi → mất đi|2. <b class='hl'>Tính quần chúng</b>: tín đồ đông, ảnh hưởng rộng|3. <b class='hl'>Tính chính trị</b>: bị lợi dụng phục vụ chính trị"},
+{l:"Nguyên tắc\ngiải quyết",tip:"<b class='cp'>Tôn trọng tự do tín ngưỡng</b> & không tín ngưỡng|Không dùng <b class='cp'>bạo lực</b> với tôn giáo|Phân biệt <b class='cp'>nhu cầu tín ngưỡng</b> vs <b class='cp'>lợi dụng tôn giáo</b>|Đoàn kết <b class='cp'>lương - giáo</b>"}
+]},
+{l:"QUAN ĐIỂM\nĐẢNG & NHÀ\nNƯỚC VN\nVỀ DÂN TỘC",ch:[
+{l:"Về\nDân tộc",tip:"<b class='vn'>Đoàn kết, bình đẳng, tương trợ</b> giữa các dân tộc|Phát triển KT-XH <b class='vn'>vùng dân tộc thiểu số</b>|Giữ gìn <b class='vn'>bản sắc văn hóa</b> các dân tộc|<b class='vn'>54 dân tộc</b> anh em|Chống <b class='cp'>kỳ thị & chia rẽ dân tộc</b>"},
+{l:"Về\nTôn giáo",tip:"<b class='vn'>Tôn trọng tự do tín ngưỡng</b> theo pháp luật|Tôn giáo <b class='cp'>đồng hành cùng dân tộc</b>|Đấu tranh chống <b class='cp'>lợi dụng tôn giáo</b>|Ứng xử <b class='cp'>văn minh</b> với tôn giáo"}
+]}
+]},
+7:{t:"Chương 7\nVẤN ĐỀ\nGIA ĐÌNH\nTRONG TKQĐ",c:"#d35400",b:[
+{l:"KHÁI NIỆM\n& VỊ TRÍ\nGIA ĐÌNH",ch:[
+{l:"Khái niệm\nGia đình",tip:"<b class='cp'>Gia đình</b> = cộng đồng người gắn bó bởi:|<b class='hl'>HÔN NHÂN + HUYẾT THỐNG + NUÔI DƯỠNG</b>|<b class='ps'>Ăngghen</b>: \"quan hệ SX và tái SX ra con người\""},
+{l:"Vị trí\n- Vai trò",tip:"Gia đình = <b class='hl'>TẾ BÀO CỦA XÃ HỘI</b>|<b class='cp'>Tổ ấm</b> mang lại hạnh phúc|<b class='cp'>Cầu nối</b> giữa cá nhân & xã hội|Chuyển giao <b class='cp'>giá trị văn hóa, đạo đức</b> giữa các thế hệ"}
+]},
+{l:"4 CHỨC NĂNG\nCỦA\nGIA ĐÌNH",ch:[
+{l:"1. Tái sản xuất\nra con người",tip:"Duy trì nòi giống, dân số|Chức năng <b class='hl'>cơ bản nhất</b> của gia đình"},
+{l:"2. Chức năng\nKinh tế",tip:"Sản xuất, tiêu dùng, tích lũy|Gia đình = đơn vị kinh tế của xã hội"},
+{l:"3. Chức năng\nGiáo dục",tip:"<b class='cp'>Xã hội hóa cá nhân</b>|Truyền đạt giá trị đạo đức, văn hóa cho thế hệ sau"},
+{l:"4. Chức năng\nTâm lý - Tình cảm",tip:"Chăm sóc, yêu thương, nuôi dưỡng tinh thần|Mang lại <b class='cp'>hạnh phúc</b>, sự ổn định"}
+]},
+{l:"CƠ SỞ\nXÂY DỰNG GĐ\nTRONG TKQĐ",ch:[
+{l:"Cơ sở\nKinh tế - XH",tip:"<b class='cp'>CNH-HĐH</b> → tạo việc làm, nâng cao đời sống|Xóa bỏ <b class='cp'>chế độ tư hữu</b> → bình đẳng trong gia đình|Phát triển <b class='cp'>LLSX</b> → cơ sở vật chất"},
+{l:"Cơ sở\nChính trị - XH",tip:"Hệ thống <b class='cp'>pháp luật</b> về hôn nhân & gia đình|<b class='vn'>Luật Hôn nhân và Gia đình</b>|Chính sách <b class='cp'>bình đẳng giới</b>"},
+{l:"Chế độ\nhôn nhân tiến bộ",tip:"<b class='hl'>TỰ NGUYỆN</b> - không ép buộc|<b class='hl'>BÌNH ĐẲNG</b> - vợ chồng ngang quyền|<b class='hl'>MỘT VỢ MỘT CHỒNG</b>|<b class='hl'>TÌNH YÊU CHÂN CHÍNH</b> = nền tảng"}
+]},
+{l:"GIA ĐÌNH\nVIỆT NAM",ch:[
+{l:"Truyền thống\ntốt đẹp",tip:"Gắn kết bền chặt, nhiều thế hệ chung sống|Đề cao <b class='vn'>đạo hiếu, tình nghĩa</b>|<b class='vn'>Truyền thống yêu nước</b>, gắn với cộng đồng|Tôn trọng người già, yêu thương trẻ nhỏ"},
+{l:"Biến đổi &\nPhương hướng",tip:"Xu hướng: <b class='cp'>gia đình hạt nhân (nhỏ)</b> tăng|<b class='cp'>Bình đẳng giới</b> được thực hiện tốt hơn|Thách thức: bạo lực GĐ, ly hôn|Phương hướng: xây dựng <b class='vn'>gia đình văn hóa mới</b>|<b class='vn'>Chiến lược phát triển GĐ VN đến 2020, tầm nhìn 2030</b>"}
+]}
+]}
+};
+
+// ============ ENGINE ============
+const cv=document.getElementById('cv'),c=cv.getContext('2d'),wr=document.getElementById('canvasWrap'),tt=document.getElementById('tooltip');
+let W,H,sc=1,px=0,py=0,dr=false,dsx,dsy,psx,psy,curCh=1,nds=[],hovered=null,openBr=null;
+const dpr=window.devicePixelRatio||1;
+
+function resize(){W=wr.clientWidth;H=wr.clientHeight;cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';draw()}
+window.addEventListener('resize',resize);
+
+wr.addEventListener('mousedown',e=>{dr=true;wr.classList.add('dragging');dsx=e.clientX;dsy=e.clientY;psx=px;psy=py});
+window.addEventListener('mousemove',e=>{
+  if(dr){px=psx+(e.clientX-dsx);py=psy+(e.clientY-dsy);draw()}
+  hitTest(e.clientX,e.clientY);
+});
+window.addEventListener('mouseup',()=>{dr=false;wr.classList.remove('dragging')});
+wr.addEventListener('wheel',e=>{e.preventDefault();sc=Math.max(.25,Math.min(4,sc*(e.deltaY>0?.92:1.08)));draw()},{passive:false});
+wr.addEventListener('click',e=>{
+  if(Math.abs(e.clientX-dsx)>4||Math.abs(e.clientY-dsy)>4)return;
+  const r=cv.getBoundingClientRect(),mx=(e.clientX-r.left-W/2-px)/sc,my=(e.clientY-r.top-H/2-py)/sc;
+  for(let i=nds.length-1;i>=0;i--){const n=nds[i];if(n.lv===1&&mx>=n.x-n.w/2&&mx<=n.x+n.w/2&&my>=n.y-n.h/2&&my<=n.y+n.h/2){openBr=openBr===n.bi?null:n.bi;draw();return;}}
+});
+
+function hitTest(ex,ey){
+  const r=cv.getBoundingClientRect(),mx=(ex-r.left-W/2-px)/sc,my=(ey-r.top-H/2-py)/sc;
+  let found=null;
+  for(let i=nds.length-1;i>=0;i--){const n=nds[i];if(n.tip&&mx>=n.x-n.w/2&&mx<=n.x+n.w/2&&my>=n.y-n.h/2&&my<=n.y+n.h/2){found=n;break;}}
+  if(found){
+    hovered=found;tt.style.display='block';
+    const items=found.tip.split('|').map(s=>`<li>${s}</li>`).join('');
+    tt.innerHTML=`<div class="tt-title">${found.l.replace(/\n/g,' ')}</div><ul>${items}</ul>`;
+    tt.style.borderColor=D[curCh].c;
+    let tx=ex+15,ty=ey+15;
+    requestAnimationFrame(()=>{
+      const tw=tt.offsetWidth,th=tt.offsetHeight;
+      if(tx+tw>window.innerWidth-10)tx=ex-tw-15;
+      if(ty+th>window.innerHeight-10)ty=ey-th-15;
+      tt.style.left=tx+'px';tt.style.top=ty+'px';
+    });
+    cv.style.cursor='pointer';
+  }else{if(hovered){tt.style.display='none';hovered=null}cv.style.cursor=dr?'grabbing':'grab'}
+}
+
+// Touch
+let ltd=0;
+wr.addEventListener('touchstart',e=>{if(e.touches.length===1){dr=true;dsx=e.touches[0].clientX;dsy=e.touches[0].clientY;psx=px;psy=py}if(e.touches.length===2)ltd=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY)},{passive:true});
+wr.addEventListener('touchmove',e=>{e.preventDefault();if(e.touches.length===1&&dr){px=psx+(e.touches[0].clientX-dsx);py=psy+(e.touches[0].clientY-dsy);draw()}if(e.touches.length===2){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);sc=Math.max(.25,Math.min(4,sc*(d/ltd)));ltd=d;draw()}},{passive:false});
+wr.addEventListener('touchend',()=>{dr=false});
+
+function zm(f){sc=Math.max(.25,Math.min(4,sc*f));draw()}
+function resetV(){sc=1;px=0;py=0;openBr=null;draw()}
+
+// ============ DRAW ============
+function draw(){
+  nds=[];
+  c.setTransform(dpr,0,0,dpr,0,0);
+  c.clearRect(0,0,W,H);
+
+  // Subtle grid
+  c.save();
+  c.translate(W/2+px,H/2+py);c.scale(sc,sc);
+  const g=D[curCh],bs=g.b,nb=bs.length,col=g.c;
+
+  // Glow behind center
+  const cg=c.createRadialGradient(0,0,30,0,0,160);
+  cg.addColorStop(0,col+'30');cg.addColorStop(1,'transparent');
+  c.fillStyle=cg;c.beginPath();c.arc(0,0,160,0,Math.PI*2);c.fill();
+
+  // Layout: half left, half right
+  const leftCount=Math.ceil(nb/2), rightCount=nb-leftCount;
+
+  // L1 positions
+  const R1=250; // distance center → L1
+  const R2=200; // distance L1 → L2
+  const l1pos=[];
+
+  // Right branches (top half)
+  for(let i=0;i<rightCount;i++){
+    const spread=Math.PI*0.7;
+    const startA=-spread/2;
+    const a=rightCount===1?0:startA+i/(rightCount-1)*spread;
+    l1pos.push({x:Math.cos(a)*R1,y:Math.sin(a)*R1,a:a,side:'r'});
+  }
+  // Left branches (bottom half)
+  for(let i=0;i<leftCount;i++){
+    const spread=Math.PI*0.7;
+    const startA=Math.PI-spread/2;
+    const a=leftCount===1?Math.PI:startA+i/(leftCount-1)*spread;
+    l1pos.push({x:Math.cos(a)*R1,y:Math.sin(a)*R1,a:a,side:'l'});
+  }
+
+  // Draw branches
+  for(let i=0;i<nb;i++){
+    const b=bs[i],p=l1pos[i];
+    const isOpen=openBr===null||openBr===i;
+    const alpha=isOpen?1:.3;
+
+    // Curved line center → L1
+    drawBranch(0,0,p.x,p.y,col,4*alpha,alpha);
+
+    // L1 node
+    const l1w=130,lines1=b.l.split('\n'),l1h=lines1.length*18+22;
+    drawL1(p.x,p.y,l1w,l1h,b.l,col,alpha,i);
+
+    // L2 children
+    if(isOpen&&b.ch){
+      const nc=b.ch.length;
+      const spreadA=Math.min(Math.PI*.6,nc*.32);
+      const sa=p.a-spreadA/2;
+      for(let j=0;j<nc;j++){
+        const ca=nc===1?p.a:sa+j/(nc-1)*spreadA;
+        const cx2=p.x+Math.cos(ca)*R2;
+        const cy2=p.y+Math.sin(ca)*R2;
+
+        drawBranch(p.x,p.y,cx2,cy2,col+'88',2.5,1);
+
+        const ch=b.ch[j], lines2=ch.l.split('\n'), cw=125, ch2=lines2.length*15+20;
+        drawL2(cx2,cy2,cw,ch2,ch.l,col,ch.tip,i);
+      }
+    }
+  }
+
+  // Center node (draw last = on top)
+  drawCenter(0,0,g.t,col);
+
+  c.restore();
+}
+
+function drawBranch(x1,y1,x2,y2,col,w,alpha){
+  c.globalAlpha=alpha;
+  const mx=(x1+x2)/2,my=(y1+y2)/2;
+  const dx=x2-x1,dy=y2-y1;
+  const cpx=mx-dy*.12,cpy=my+dx*.12;
+  c.beginPath();c.moveTo(x1,y1);c.quadraticCurveTo(cpx,cpy,x2,y2);
+  c.strokeStyle=col;c.lineWidth=w;c.lineCap='round';c.stroke();
+  c.globalAlpha=1;
+}
+
+function drawCenter(x,y,text,col){
+  const r=80;
+  // Shadow
+  c.shadowColor=col+'60';c.shadowBlur=40;
+  c.beginPath();c.arc(x,y,r,0,Math.PI*2);
+  const gr=c.createRadialGradient(x-15,y-15,10,x,y,r);
+  gr.addColorStop(0,lighten(col,.3));gr.addColorStop(1,col);
+  c.fillStyle=gr;c.fill();
+  c.shadowBlur=0;
+  c.strokeStyle='#ffffff55';c.lineWidth=3;c.stroke();
+
+  c.fillStyle='#fff';c.font='bold 13px "Segoe UI"';c.textAlign='center';c.textBaseline='middle';
+  text.split('\n').forEach((ln,i,a)=>c.fillText(ln,x,y+(i-(a.length-1)/2)*17));
+}
+
+function drawL1(x,y,w,h,text,col,alpha,bi){
+  c.globalAlpha=alpha;
+  const r=14;
+  // Shadow
+  c.shadowColor=col+'40';c.shadowBlur=15;
+  c.beginPath();rrect(c,x-w/2,y-h/2,w,h,r);
+  const gr=c.createLinearGradient(x-w/2,y,x+w/2,y);
+  gr.addColorStop(0,col);gr.addColorStop(1,lighten(col,.15));
+  c.fillStyle=gr;c.fill();
+  c.shadowBlur=0;
+  c.strokeStyle='#ffffff40';c.lineWidth=2;c.stroke();
+
+  c.fillStyle='#fff';c.font='bold 11.5px "Segoe UI"';c.textAlign='center';c.textBaseline='middle';
+  text.split('\n').forEach((ln,i,a)=>c.fillText(ln,x,y+(i-(a.length-1)/2)*16));
+  c.globalAlpha=1;
+  nds.push({x,y,w,h,l:text,lv:1,bi});
+}
+
+function drawL2(x,y,w,h,text,col,tip,bi){
+  const r=10;
+  c.shadowColor='#00000040';c.shadowBlur=8;
+  c.beginPath();rrect(c,x-w/2,y-h/2,w,h,r);
+  c.fillStyle='#161630';c.fill();
+  c.shadowBlur=0;
+  c.strokeStyle=col+'77';c.lineWidth=2;c.stroke();
+
+  // Left color bar
+  c.fillStyle=col;
+  c.beginPath();rrect(c,x-w/2,y-h/2,5,h,r);c.fill();
+
+  // Small dot
+  c.beginPath();c.arc(x-w/2+14,y,4,0,Math.PI*2);c.fillStyle=col;c.fill();
+
+  c.fillStyle='#ccc';c.font='11px "Segoe UI"';c.textAlign='center';c.textBaseline='middle';
+  text.split('\n').forEach((ln,i,a)=>c.fillText(ln,x+5,y+(i-(a.length-1)/2)*14));
+
+  nds.push({x,y,w,h,l:text,tip,lv:2,bi});
+}
+
+function rrect(ctx,x,y,w,h,r){
+  ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.arcTo(x+w,y,x+w,y+r,r);
+  ctx.lineTo(x+w,y+h-r);ctx.arcTo(x+w,y+h,x+w-r,y+h,r);
+  ctx.lineTo(x+r,y+h);ctx.arcTo(x,y+h,x,y+h-r,r);
+  ctx.lineTo(x,y+r);ctx.arcTo(x,y,x+r,y,r);ctx.closePath();
+}
+
+function lighten(hex,amt){
+  let r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);
+  r=Math.min(255,r+Math.round(255*amt));g=Math.min(255,g+Math.round(255*amt));b=Math.min(255,b+Math.round(255*amt));
+  return `rgb(${r},${g},${b})`;
+}
+
+// ============ TABS ============
+const tabNames=['C1: Nhập môn','C2: Sứ mệnh GCCN','C3: CNXH & Quá độ','C4: Dân chủ & NN','C5: Cơ cấu XH-GC','C6: Dân tộc & TG','C7: Gia đình'];
+document.getElementById('tabs').innerHTML=tabNames.map((n,i)=>`<div class="tab t${i+1}${i===0?' active':''}" style="--tc:${D[i+1].c}" onclick="showCh(${i+1})">${n}</div>`).join('');
+
+function showCh(ch){
+  curCh=ch;openBr=null;sc=1;px=0;py=0;
+  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',i+1===ch));
+  draw();
+}
+
+document.addEventListener('keydown',e=>{
+  if(e.key>='1'&&e.key<='7')showCh(+e.key);
+  if(e.key==='+'||e.key==='=')zm(1.2);
+  if(e.key==='-')zm(.8);
+  if(e.key==='r'||e.key==='R')resetV();
+});
+
+resize();
+</script>
+</body>
+</html>
